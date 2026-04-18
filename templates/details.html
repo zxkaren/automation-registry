@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Detalhes do Projeto</h1>
+
+<p><strong>ID:</strong> {{ project.project_id }}</p>
+<p><strong>Projeto:</strong> {{ project.project_name }}</p>
+<p><strong>Cliente:</strong> {{ project.client_name }}</p>
+<p><strong>Tecnologias:</strong> {{ project.technologies }}</p>
+<p><strong>Status:</strong> {{ project.status }}</p>
+<p><strong>Horas antes:</strong> {{ project.hours_before }}</p>
+<p><strong>Horas agora:</strong> {{ project.hours_now }}</p>
+<p><strong>Pessoas beneficiadas:</strong> {{ project.people_count }}</p>
+<p><strong>Frequência mensal:</strong> {{ project.monthly_frequency }}</p>
+<p><strong>Data início produção:</strong> {{ project.production_start_date }}</p>
+<p><strong>Total horas antes:</strong> {{ project.hours_before_total }}</p>
+<p><strong>Total horas agora:</strong> {{ project.hours_now_total }}</p>
+<p><strong>Horas economizadas:</strong> {{ project.saved_hours_total }}</p>
+<p><strong>Percentual economia:</strong> {{ project.saved_hours_percentage }}%</p>
+<p><strong>Registrado por:</strong> {{ project.registered_by }}</p>
+<p><strong>Registrado em:</strong> {{ project.registered_at }}</p>
+<p><strong>Tipo de ação:</strong> {{ project.action_type }}</p>
+
+<a class="button-secondary" href="{{ url_for('index') }}">Voltar</a>
+{% endblock %}

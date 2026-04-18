@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro de Automações</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 8px;
+        }
+        a, button {
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .button {
+            padding: 8px 12px;
+            background: #1f4f99;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+        }
+        .button-secondary {
+            padding: 8px 12px;
+            background: #555555;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+        }
+        .button-danger {
+            padding: 8px 12px;
+            background: #b42318;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        th, td {
+            border: 1px solid #dddddd;
+            padding: 10px;
+            text-align: left;
+        }
+        form div {
+            margin-bottom: 12px;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

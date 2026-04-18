@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{% if project %}Editar Projeto{% else %}Novo Projeto{% endif %}</h1>
+
+<form method="post" action="{{ action_url }}">
+    <div>
+        <label>Nome do Projeto</label>
+        <input type="text" name="project_name" value="{{ project.project_name if project else '' }}" required>
+    </div>
+
+    <div>
+        <label>Cliente (área de negócio)</label>
+        <input type="text" name="client_name" value="{{ project.client_name if project else '' }}" required>
+    </div>
+
+    <div>
+        <label>Tecnologias utilizadas</label>
+        <input
+            type="text"
+            name="technologies"
+            value="{{ project.technologies if project else '' }}"
+            placeholder="python;vba;power automate;javascript;c#"
+            required
+        >
+    </div>
+
+    <div>
+        <label>Outras tecnologias</label>
+        <input
+            type="text"
+            name="other_technologies"
+            placeholder="Separe por ponto e vírgula (;)"
+        >
+    </div>
+
+    <div>
+        <label>Status</label>
+        <select name="status" required>
+            <option value="ativo" {% if project and project.status == 'ativo' %}selected{% endif %}>ativo</option>
+            <option value="inativo" {% if project and project.status == 'inativo' %}selected{% endif %}>inativo</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Horas Dedicadas Antes</label>
+        <input type="number" step="0.01" min="0" name="hours_before" value="{{ project.hours_before if project else '' }}" required>
+    </div>
+
+    <div>
+        <label>Horas Dedicadas Agora</label>
+        <input type="number" step="0.01" min="0" name="hours_now" value="{{ project.hours_now if project else '' }}" required>
+    </div>
+
+    <div>
+        <label>Quantidade de pessoas beneficiadas</label>
+        <input type="number" min="1" name="people_count" value="{{ project.people_count if project else '' }}" required>
+    </div>
+
+    <div>
+        <label>Quantas vezes no mês essa atividade é executada?</label>
+        <input type="number" min="1" name="monthly_frequency" value="{{ project.monthly_frequency if project else '' }}" required>
+    </div>
+
+    <div>
+        <label>Data de início da solução em produção</label>
+        <input type="date" name="production_start_date" value="{{ project.production_start_date if project else '' }}" required>
+    </div>
+
+    <div>
+        <label>Quem está registrando?</label>
+        <input type="text" name="registered_by" required>
+    </div>
+
+    <button class="button" type="submit">Salvar</button>
+    <a class="button-secondary" href="{{ url_for('index') }}">Voltar</a>
+</form>
+{% endblock %}

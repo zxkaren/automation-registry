@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Registro de Automações</h1>
+
+<a class="button" href="{{ url_for('new_project') }}">Novo Projeto</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Projeto</th>
+            <th>Cliente</th>
+            <th>Status</th>
+            <th>Horas economizadas</th>
+            <th>Registrado em</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for project in projects %}
+        <tr>
+            <td>{{ project.project_id }}</td>
+            <td>{{ project.project_name }}</td>
+            <td>{{ project.client_name }}</td>
+            <td>{{ project.status }}</td>
+            <td>{{ project.saved_hours_total }}</td>
+            <td>{{ project.registered_at }}</td>
+            <td>
+                <a class="button-secondary" href="{{ url_for('project_details', project_id=project.project_id) }}">Detalhes</a>
+                <a class="button" href="{{ url_for('edit_project', project_id=project.project_id) }}">Editar</a>
+                <form action="{{ url_for('delete_project', project_id=project.project_id) }}" method="post" style="display:inline;">
+                    <button class="button-danger" type="submit">Inativar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
