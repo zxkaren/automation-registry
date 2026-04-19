@@ -44,7 +44,7 @@
             <span class="info-container">
                 <button type="button" class="info-button" aria-label="Informações sobre o cliente">i</button>
                 <span class="tooltip-box">
-                    Área de negócio que foi beneficiada com a automação. Digite o nome da equipe ou departamento.
+                    Digite o nome da equipe ou departamento que foi beneficiada com a automação.
                 </span>
             </span>
         </div>
@@ -59,11 +59,11 @@
 
     <div>
         <div class="field-label-wrapper">
-            <label>Tecnologias utilizadas</label>
+            <label>Tecnologias Utilizadas</label>
             <span class="info-container">
                 <button type="button" class="info-button" aria-label="Informações sobre tecnologias utilizadas">i</button>
                 <span class="tooltip-box">
-                    Selecione uma ou mais tecnologias utilizadas na automação. Caso alguma tecnologia não esteja na lista, informe no campo "Outras tecnologias".
+                    Selecione uma ou mais tecnologias utilizadas na automação. Caso alguma tecnologia não esteja na lista, informe no campo "Outras Tecnologias".
                 </span>
             </span>
         </div>
@@ -104,7 +104,7 @@
                     type="checkbox"
                     class="technology-checkbox"
                     value="javascript"
-                    {% if 'javascript' in saved_technologies %}checked{% endif %}
+                    {% if 'JavaScript' in saved_technologies %}checked{% endif %}
                 >
                 JavaScript
             </label>
@@ -130,11 +130,11 @@
 
     <div>
         <div class="field-label-wrapper">
-            <label for="other_technologies">Outras tecnologias</label>
+            <label for="other_technologies">Outras Tecnologias</label>
             <span class="info-container">
                 <button type="button" class="info-button" aria-label="Informações sobre outras tecnologias">i</button>
                 <span class="tooltip-box">
-                    Caso existam outras tecnologias não listadas anteriormente, informe aqui separando por ponto e vírgula (;).
+                    Informe aqui, em texto, separando por ponto e vírgula (;).
                 </span>
             </span>
         </div>
@@ -183,7 +183,7 @@
             required
             class="positive-number-field"
         >
-        <div class="error-message" id="hours_before_error">apenas números positivos</div>
+        <div class="error-message" id="hours_before_error">APENAS NÚMEROS POSITIVOS</div>
     </div>
 
     <div>
@@ -206,16 +206,16 @@
             required
             class="positive-number-field"
         >
-        <div class="error-message" id="hours_now_error">apenas números positivos</div>
+        <div class="error-message" id="hours_now_error">APENAS NÚMEROS POSITIVOS</div>
     </div>
 
     <div>
         <div class="field-label-wrapper">
-            <label for="people_count">Quantidade de pessoas beneficiadas</label>
+            <label for="people_count">Qtde de pessoas beneficiadas</label>
             <span class="info-container">
                 <button type="button" class="info-button" aria-label="Informações sobre quantidade de pessoas beneficiadas">i</button>
                 <span class="tooltip-box">
-                    Informe quantas pessoas realizavam ou eram impactadas pela atividade antes da automação.
+                    Informe quantas pessoas realizavam ou eram impactadas pela atividade.
                 </span>
             </span>
         </div>
