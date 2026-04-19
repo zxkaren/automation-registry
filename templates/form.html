@@ -4,311 +4,124 @@
 <h1>{% if project %}Editar Projeto{% else %}Novo Projeto{% endif %}</h1>
 
 <form method="post" action="{{ action_url }}" id="project-form">
+
+    <!-- Nome -->
     <div>
-        <div class="field-label-wrapper">
-            <label for="project_name">Nome do Projeto</label>
-            <span class="info-container">
-                <button type="button" class="info-button" aria-label="Informações sobre o nome do projeto">i</button>
-                <span class="tooltip-box">
-                    Digite um nome claro e objetivo para identificar a automação cadastrada.
-                </span>
-            </span>
-        </div>
-        <input
-            type="text"
-            id="project_name"
-            name="project_name"
-            value="{{ project.project_name if project else '' }}"
-            required
-        >
+        <label>Nome do Projeto</label>
+        <input type="text" name="project_name" value="{{ project.project_name if project else '' }}" required>
     </div>
 
+    <!-- Cliente -->
     <div>
-        <div class="field-label-wrapper">
-            <label for="client_name">Cliente (área de negócio)</label>
-            <span class="info-container">
-                <button type="button" class="info-button" aria-label="Informações sobre o cliente">i</button>
-                <span class="tooltip-box">
-                    Área de negócio que foi beneficiada com a automação. Digite o nome da equipe ou departamento.
-                </span>
-            </span>
-        </div>
-        <input
-            type="text"
-            id="client_name"
-            name="client_name"
-            value="{{ project.client_name if project else '' }}"
-            required
-        >
+        <label>Cliente (área de negócio)</label>
+        <input type="text" name="client_name" value="{{ project.client_name if project else '' }}" required>
     </div>
 
+    <!-- Tecnologias (NOVO FORMATO) -->
     <div>
-        <div class="field-label-wrapper">
-            <label for="technologies">Tecnologias utilizadas</label>
-            <span class="info-container">
-                <button type="button" class="info-button" aria-label="Informações sobre tecnologias utilizadas">i</button>
-                <span class="tooltip-box">
-                    Informe uma ou mais tecnologias separadas por ponto e vírgula (;). Exemplo: python;javascript;power automate
-                </span>
-            </span>
+        <label>Tecnologias utilizadas</label>
+
+        {% set selected_techs = project.technologies.split(';') if project else [] %}
+
+        <div>
+            <label><input type="checkbox" value="python" class="tech-checkbox"
+                {% if 'python' in selected_techs %}checked{% endif %}> Python</label><br>
+
+            <label><input type="checkbox" value="vba" class="tech-checkbox"
+                {% if 'vba' in selected_techs %}checked{% endif %}> VBA</label><br>
+
+            <label><input type="checkbox" value="power automate" class="tech-checkbox"
+                {% if 'power automate' in selected_techs %}checked{% endif %}> Power Automate</label><br>
+
+            <label><input type="checkbox" value="javascript" class="tech-checkbox"
+                {% if 'javascript' in selected_techs %}checked{% endif %}> JavaScript</label><br>
+
+            <label><input type="checkbox" value="c#" class="tech-checkbox"
+                {% if 'c#' in selected_techs %}checked{% endif %}> C#</label>
         </div>
-        <input
-            type="text"
-            id="technologies"
-            name="technologies"
-            value="{{ project.technologies if project else '' }}"
-            placeholder="python;vba;power automate;javascript;c#"
-            required
-        >
+
+        <!-- Campo oculto que será enviado -->
+        <input type="hidden" name="technologies" id="technologies">
+
     </div>
 
+    <!-- Outras tecnologias -->
     <div>
-        <div class="field-label-wrapper">
-            <label for="other_technologies">Outras tecnologias</label>
-            <span class="info-container">
-                <button type="button" class="info-button" aria-label="Informações sobre outras tecnologias">i</button>
-                <span class="tooltip-box">
-                    Caso existam outras tecnologias não listadas anteriormente, informe aqui separando por ponto e vírgula (;).
-                </span>
-            </span>
-        </div>
-        <input
-            type="text"
-            id="other_technologies"
-            name="other_technologies"
-            placeholder="Separe por ponto e vírgula (;)"
-        >
+        <label>Outras tecnologias</label>
+        <input type="text" name="other_technologies" placeholder="Separe por ponto e vírgula (;)">
     </div>
 
+    <!-- Status -->
     <div>
-        <div class="field-label-wrapper">
-            <label for="status">Status</label>
-            <span class="info-container">
-                <button type="button" class="info-button" aria-label="Informações sobre o status">i</button>
-                <span class="tooltip-box">
-                    Informe se a automação está em operação no momento. Use ativo para soluções em uso e inativo para soluções pausadas ou descontinuadas.
-                </span>
-            </span>
-        </div>
-        <select name="status" id="status" required>
+        <label>Status</label>
+        <select name="status">
             <option value="ativo" {% if project and project.status == 'ativo' %}selected{% endif %}>ativo</option>
             <option value="inativo" {% if project and project.status == 'inativo' %}selected{% endif %}>inativo</option>
         </select>
     </div>
 
+    <!-- Horas antes -->
     <div>
-        <div class="field-label-wrapper">
-            <label for="hours_before">Horas Dedicadas Antes</label>
-            <span class="info-container">
-                <button type="button" class="info-button" aria-label="Informações sobre horas dedicadas antes">i</button>
-                <span class="tooltip-box">
-                    O campo aceita números decimais que serão traduzidos em horas. Ou seja, 1,0 é igual a 1 hora e 1,5 representa 1 hora e 30 minutos.
-                </span>
-            </span>
-        </div>
-        <input
-            type="number"
-            step="0.01"
-            min="0"
-            id="hours_before"
-            name="hours_before"
-            value="{{ project.hours_before if project else '' }}"
-            required
-            class="positive-number-field"
-        >
-        <div class="error-message" id="hours_before_error">apenas números positivos</div>
+        <label>Horas Dedicadas Antes</label>
+        <input type="number" step="0.01" min="0" name="hours_before" value="{{ project.hours_before if project else '' }}" required>
     </div>
 
+    <!-- Horas agora -->
     <div>
-        <div class="field-label-wrapper">
-            <label for="hours_now">Horas Dedicadas Agora</label>
-            <span class="info-container">
-                <button type="button" class="info-button" aria-label="Informações sobre horas dedicadas agora">i</button>
-                <span class="tooltip-box">
-                    Informe o tempo atual necessário após a implantação da automação. O campo aceita números decimais no mesmo padrão de horas.
-                </span>
-            </span>
-        </div>
-        <input
-            type="number"
-            step="0.01"
-            min="0"
-            id="hours_now"
-            name="hours_now"
-            value="{{ project.hours_now if project else '' }}"
-            required
-            class="positive-number-field"
-        >
-        <div class="error-message" id="hours_now_error">apenas números positivos</div>
+        <label>Horas Dedicadas Agora</label>
+        <input type="number" step="0.01" min="0" name="hours_now" value="{{ project.hours_now if project else '' }}" required>
     </div>
 
+    <!-- Pessoas -->
     <div>
-        <div class="field-label-wrapper">
-            <label for="people_count">Quantidade de pessoas beneficiadas</label>
-            <span class="info-container">
-                <button type="button" class="info-button" aria-label="Informações sobre quantidade de pessoas beneficiadas">i</button>
-                <span class="tooltip-box">
-                    Informe quantas pessoas realizavam ou eram impactadas pela atividade antes da automação.
-                </span>
-            </span>
-        </div>
-        <input
-            type="number"
-            min="0"
-            step="1"
-            id="people_count"
-            name="people_count"
-            value="{{ project.people_count if project else '' }}"
-            required
-            class="positive-number-field"
-        >
-        <div class="error-message" id="people_count_error">apenas números positivos</div>
+        <label>Quantidade de pessoas beneficiadas</label>
+        <input type="number" min="0" name="people_count" value="{{ project.people_count if project else '' }}" required>
     </div>
 
+    <!-- Frequência -->
     <div>
-        <div class="field-label-wrapper">
-            <label for="monthly_frequency">Quantidade de vezes que a automação roda no mês</label>
-            <span class="info-container">
-                <button type="button" class="info-button" aria-label="Informações sobre frequência mensal">i</button>
-                <span class="tooltip-box">
-                    Traduza em dias úteis. Ou seja, se ocorre todos os dias, então no mês ela costuma ocorrer 21 vezes.
-                </span>
-            </span>
-        </div>
-        <input
-            type="number"
-            min="0"
-            step="1"
-            id="monthly_frequency"
-            name="monthly_frequency"
-            value="{{ project.monthly_frequency if project else '' }}"
-            required
-            class="positive-number-field"
-        >
-        <div class="error-message" id="monthly_frequency_error">apenas números positivos</div>
+        <label>Quantidade de vezes no mês</label>
+        <input type="number" min="0" name="monthly_frequency" value="{{ project.monthly_frequency if project else '' }}" required>
     </div>
 
+    <!-- Data -->
     <div>
-        <div class="field-label-wrapper">
-            <label for="production_start_date">Data de início da solução em produção</label>
-            <span class="info-container">
-                <button type="button" class="info-button" aria-label="Informações sobre data de início em produção">i</button>
-                <span class="tooltip-box">
-                    Informe a data em que a solução começou a operar em ambiente de produção.
-                </span>
-            </span>
-        </div>
-        <input
-            type="date"
-            id="production_start_date"
-            name="production_start_date"
-            value="{{ project.production_start_date if project else '' }}"
-            required
-        >
+        <label>Data de início da solução</label>
+        <input type="date" name="production_start_date" value="{{ project.production_start_date if project else '' }}" required>
     </div>
 
+    <!-- Usuário -->
     <div>
-        <div class="field-label-wrapper">
-            <label for="registered_by">Quem está registrando?</label>
-            <span class="info-container">
-                <button type="button" class="info-button" aria-label="Informações sobre quem está registrando">i</button>
-                <span class="tooltip-box">
-                    Informe o nome da pessoa responsável pelo cadastro ou alteração do projeto.
-                </span>
-            </span>
-        </div>
-        <input
-            type="text"
-            id="registered_by"
-            name="registered_by"
-            required
-        >
+        <label>Quem está registrando?</label>
+        <input type="text" name="registered_by" required>
     </div>
 
-    <button class="button" type="submit">Salvar</button>
-    <a class="button-secondary" href="{{ url_for('index') }}">Voltar</a>
+    <button type="submit">Salvar</button>
 </form>
 
 <script>
-    function validatePositiveField(inputElement) {
-        const errorElement = document.getElementById(inputElement.id + "_error");
-        const fieldValue = inputElement.value;
+    function buildTechnologiesValue() {
+        const checkboxes = document.querySelectorAll(".tech-checkbox");
+        let selected = [];
 
-        if (fieldValue === "") {
-            inputElement.classList.remove("input-error");
-            errorElement.classList.remove("visible");
-            return true;
-        }
-
-        if (Number(fieldValue) < 0) {
-            inputElement.classList.add("input-error");
-            errorElement.classList.add("visible");
-            return false;
-        }
-
-        inputElement.classList.remove("input-error");
-        errorElement.classList.remove("visible");
-        return true;
-    }
-
-    function configurePositiveNumberValidation() {
-        const numericFields = document.querySelectorAll(".positive-number-field");
-
-        numericFields.forEach(function(inputElement) {
-            inputElement.addEventListener("input", function() {
-                validatePositiveField(inputElement);
-            });
-
-            inputElement.addEventListener("blur", function() {
-                validatePositiveField(inputElement);
-            });
-        });
-    }
-
-    function configureInfoButtons() {
-        const infoButtons = document.querySelectorAll(".info-button");
-
-        infoButtons.forEach(function(buttonElement) {
-            buttonElement.addEventListener("click", function(event) {
-                event.preventDefault();
-                const infoContainer = buttonElement.parentElement;
-                infoContainer.classList.toggle("active");
-            });
-        });
-
-        document.addEventListener("click", function(event) {
-            const infoContainers = document.querySelectorAll(".info-container");
-
-            infoContainers.forEach(function(containerElement) {
-                if (!containerElement.contains(event.target)) {
-                    containerElement.classList.remove("active");
-                }
-            });
-        });
-    }
-
-    function configureFormSubmitValidation() {
-        const formElement = document.getElementById("project-form");
-
-        formElement.addEventListener("submit", function(event) {
-            const numericFields = document.querySelectorAll(".positive-number-field");
-            let formIsValid = true;
-
-            numericFields.forEach(function(inputElement) {
-                const fieldIsValid = validatePositiveField(inputElement);
-                if (!fieldIsValid) {
-                    formIsValid = false;
-                }
-            });
-
-            if (!formIsValid) {
-                event.preventDefault();
+        checkboxes.forEach(function(checkbox) {
+            if (checkbox.checked) {
+                selected.push(checkbox.value);
             }
         });
+
+        document.getElementById("technologies").value = selected.join(";");
     }
 
-    configurePositiveNumberValidation();
-    configureInfoButtons();
-    configureFormSubmitValidation();
+    // Atualiza sempre que clicar
+    document.querySelectorAll(".tech-checkbox").forEach(function(cb) {
+        cb.addEventListener("change", buildTechnologiesValue);
+    });
+
+    // Garante envio correto no submit
+    document.getElementById("project-form").addEventListener("submit", function() {
+        buildTechnologiesValue();
+    });
 </script>
+
 {% endblock %}
