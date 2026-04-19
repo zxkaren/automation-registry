@@ -1,40 +1,111 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Registro de Automações</h1>
+<div class="hero-header">
+    <img
+        src="{{ url_for('static', filename='images/zxkaren-rpa-icon.jpg') }}"
+        alt="RPA Registry Icon"
+        class="hero-logo"
+    >
+    <div class="hero-title-group">
+        <h1 class="hero-title">RPA REGISTRY</h1>
+        <div class="hero-subtitle">developed by zxkaren</div>
+    </div>
+</div>
 
-<a class="button" href="{{ url_for('new_project') }}">Novo Projeto</a>
+<div class="dashboard-grid">
+    <div class="metric-card">
+        <div class="metric-label">RPAs registrados</div>
+        <div class="metric-value">{{ dashboard_metrics.total_registered }}</div>
+    </div>
 
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Projeto</th>
-            <th>Cliente</th>
-            <th>Status</th>
-            <th>Horas economizadas</th>
-            <th>Registrado em</th>
-            <th>Ações</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for project in projects %}
-        <tr>
-            <td>{{ project.project_id }}</td>
-            <td>{{ project.project_name }}</td>
-            <td>{{ project.client_name }}</td>
-            <td>{{ project.status }}</td>
-            <td>{{ project.saved_hours_total }}</td>
-            <td>{{ project.registered_at }}</td>
-            <td>
-                <a class="button-secondary" href="{{ url_for('project_details', project_id=project.project_id) }}">Detalhes</a>
-                <a class="button" href="{{ url_for('edit_project', project_id=project.project_id) }}">Editar</a>
-                <form action="{{ url_for('delete_project', project_id=project.project_id) }}" method="post" style="display:inline;">
-                    <button class="button-danger" type="submit">Inativar</button>
-                </form>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <div class="metric-card">
+        <div class="metric-label">RPAs ativos</div>
+        <div class="metric-value">{{ dashboard_metrics.total_active }}</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-label">Total de horas economizadas</div>
+        <div class="metric-value">{{ dashboard_metrics.total_saved_hours }}</div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-label">Horas restantes para a meta</div>
+        <div class="metric-value">{{ dashboard_metrics.remaining_hours_target }}</div>
+    </div>
+</div>
+
+<div class="section-actions">
+    <a class="button" href="{{ url_for('new_project') }}">Novo Projeto</a>
+</div>
+
+<div class="table-toolbar">
+    <form method="get" action="{{ url_for('index') }}" class="sort-form">
+        <div class="sort-group">
+            <label for="sort_by">Ordenar por</label>
+            <select name="sort_by" id="sort_by">
+                <option value="registered_at" {% if current_sort_by == 'registered_at' %}selected{% endif %}>Data de registro</option>
+                <option value="project_name" {% if current_sort_by == 'project_name' %}selected{% endif %}>Projeto</option>
+                <option value="client_name" {% if current_sort_by == 'client_name' %}selected{% endif %}>Cliente</option>
+                <option value="status" {% if current_sort_by == 'status' %}selected{% endif %}>Status</option>
+                <option value="saved_hours_total" {% if current_sort_by == 'saved_hours_total' %}selected{% endif %}>Horas economizadas</option>
+            </select>
+        </div>
+
+        <div class="sort-group">
+            <label for="order">Ordem</label>
+            <select name="order" id="order">
+                <option value="desc" {% if current_order == 'desc' %}selected{% endif %}>Decrescente / Mais recente / Maior</option>
+                <option value="asc" {% if current_order == 'asc' %}selected{% endif %}>Crescente / Mais antigo / Menor</option>
+            </select>
+        </div>
+
+        <div class="sort-action">
+            <button class="button-secondary" type="submit">Aplicar</button>
+        </div>
+    </form>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Projeto</th>
+                <th>Cliente</th>
+                <th>Status</th>
+                <th>Horas economizadas</th>
+                <th>Registrado em</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in projects %}
+            <tr>
+                <td class="table-id">{{ project.project_id.split('-')[0] }}</td>
+                <td>{{ project.project_name }}</td>
+                <td>{{ project.client_name }}</td>
+                <td>
+                    <span class="status-badge {% if project.status == 'ativo' %}status-active{% else %}status-inactive{% endif %}">
+                        {{ project.status }}
+                    </span>
+                </td>
+                <td>{{ project.saved_hours_total }}</td>
+                <td>{{ project.registered_at }}</td>
+                <td>
+                    <div class="table-actions">
+                        <a class="button-secondary action-button" href="{{ url_for('project_details', project_id=project.project_id) }}">
+                            Detalhes
+                        </a>
+
+                        <a class="button action-button" href="{{ url_for('edit_project', project_id=project.project_id) }}">
+                            Editar
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% endblock %}

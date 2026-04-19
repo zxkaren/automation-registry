@@ -20,20 +20,150 @@ app = Flask(__name__)
 app.secret_key = config("SECRET_KEY", default="automation-registry-secret-key")
 
 
+def convert_to_float(value: Any) -> float:
+    """
+    Resumo:
+        Converte valores diversos para float de forma segura.
+
+    Parâmetros:
+        value: valor recebido para conversão.
+
+    Retorno:
+        Retorna o valor convertido para float.
+    """
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def parse_registered_at(registered_at: str) -> datetime:
+    """
+    Resumo:
+        Converte a data de registro em texto para objeto datetime.
+
+    Parâmetros:
+        registered_at: data do registro no formato DD/MM/AAAA HH:MM:SS.
+
+    Retorno:
+        Retorna um objeto datetime.
+    """
+    try:
+        return datetime.strptime(registered_at, "%d/%m/%Y %H:%M:%S")
+    except (TypeError, ValueError):
+        return datetime.min
+
+
+def build_dashboard_metrics(projects: list[dict[str, Any]]) -> dict[str, Any]:
+    """
+    Resumo:
+        Monta os indicadores principais da tela inicial.
+
+    Parâmetros:
+        projects: lista de projetos consolidados.
+
+    Retorno:
+        Retorna um dicionário com as métricas do dashboard.
+    """
+    annual_hours_target = config("ANNUAL_HOURS_TARGET", cast=float, default=35000.0)
+
+    total_registered = len(projects)
+    total_active = sum(1 for project in projects if str(project.get("status", "")).lower() == "ativo")
+
+    total_saved_hours = sum(
+        convert_to_float(project.get("saved_hours_total", 0))
+        for project in projects
+        if str(project.get("status", "")).lower() == "ativo"
+    )
+
+    remaining_hours_target = max(annual_hours_target - total_saved_hours, 0)
+
+    return {
+        "total_registered": total_registered,
+        "total_active": total_active,
+        "total_saved_hours": round(total_saved_hours, 2),
+        "remaining_hours_target": round(remaining_hours_target, 2),
+    }
+
+
+def sort_projects(
+    projects: list[dict[str, Any]],
+    sort_by: str,
+    order: str,
+) -> list[dict[str, Any]]:
+    """
+    Resumo:
+        Ordena os projetos conforme os filtros selecionados pelo usuário.
+
+    Parâmetros:
+        projects: lista de projetos consolidados.
+        sort_by: campo escolhido para ordenação.
+        order: direção da ordenação.
+
+    Retorno:
+        Retorna a lista ordenada.
+    """
+    reverse_order = order == "desc"
+
+    text_fields = {"project_name", "client_name", "status"}
+    numeric_fields = {"saved_hours_total"}
+    date_fields = {"registered_at"}
+
+    if sort_by in text_fields:
+        return sorted(
+            projects,
+            key=lambda project: str(project.get(sort_by, "")).lower(),
+            reverse=reverse_order,
+        )
+
+    if sort_by in numeric_fields:
+        return sorted(
+            projects,
+            key=lambda project: convert_to_float(project.get(sort_by, 0)),
+            reverse=reverse_order,
+        )
+
+    if sort_by in date_fields:
+        return sorted(
+            projects,
+            key=lambda project: parse_registered_at(str(project.get("registered_at", ""))),
+            reverse=reverse_order,
+        )
+
+    return sorted(
+        projects,
+        key=lambda project: parse_registered_at(str(project.get("registered_at", ""))),
+        reverse=True,
+    )
+
+
 @app.route("/", methods=["GET"])
 def index() -> str:
     """
     Resumo:
-        Exibe a listagem principal dos projetos com base na última versão de cada ID.
+        Exibe a página inicial com dashboard, ordenação e listagem dos projetos.
 
     Parâmetros:
-        Nenhum.
+        Nenhum diretamente. Os filtros são recebidos por query string.
 
     Retorno:
         Retorna o HTML da página inicial.
     """
     projects = get_current_projects()
-    return render_template("index.html", projects=projects)
+
+    sort_by = request.args.get("sort_by", "registered_at")
+    order = request.args.get("order", "desc")
+
+    dashboard_metrics = build_dashboard_metrics(projects=projects)
+    sorted_projects = sort_projects(projects=projects, sort_by=sort_by, order=order)
+
+    return render_template(
+        "index.html",
+        projects=sorted_projects,
+        dashboard_metrics=dashboard_metrics,
+        current_sort_by=sort_by,
+        current_order=order,
+    )
 
 
 @app.route("/project/new", methods=["GET", "POST"])
