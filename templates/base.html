@@ -9,15 +9,18 @@
             margin: 30px;
             background: #f5f5f5;
         }
+
         .container {
             background: #ffffff;
             padding: 24px;
             border-radius: 8px;
         }
+
         a, button {
             text-decoration: none;
             cursor: pointer;
         }
+
         .button {
             padding: 8px 12px;
             background: #1f4f99;
@@ -25,6 +28,7 @@
             border: none;
             border-radius: 4px;
         }
+
         .button-secondary {
             padding: 8px 12px;
             background: #555555;
@@ -32,6 +36,7 @@
             border: none;
             border-radius: 4px;
         }
+
         .button-danger {
             padding: 8px 12px;
             background: #b42318;
@@ -39,22 +44,108 @@
             border: none;
             border-radius: 4px;
         }
+
         table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 16px;
         }
+
         th, td {
             border: 1px solid #dddddd;
             padding: 10px;
             text-align: left;
         }
+
         form div {
-            margin-bottom: 12px;
+            margin-bottom: 16px;
         }
+
         input, select {
             width: 100%;
             padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #c7c7c7;
+            border-radius: 4px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1f4f99;
+        }
+
+        .field-label-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            position: relative;
+        }
+
+        .field-label-wrapper label {
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .info-button {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            border-radius: 50%;
+            border: none;
+            background: #1f4f99;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: bold;
+            line-height: 20px;
+            text-align: center;
+            padding: 0;
+            position: relative;
+        }
+
+        .tooltip-box {
+            display: none;
+            position: absolute;
+            top: 28px;
+            left: 0;
+            width: 320px;
+            background: #f8fbff;
+            color: #1f2937;
+            border: 1px solid #b6d1f5;
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 13px;
+            line-height: 1.4;
+            z-index: 999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .info-container {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .info-container:hover .tooltip-box,
+        .info-container:focus-within .tooltip-box,
+        .info-container.active .tooltip-box {
+            display: block;
+        }
+
+        .input-error {
+            border: 1px solid #b42318;
+            background: #fff5f5;
+        }
+
+        .error-message {
+            color: #b42318;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
         }
     </style>
 </head>
