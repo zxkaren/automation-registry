@@ -6,7 +6,7 @@ from decouple import config
 from flask import Flask, redirect, render_template, request, url_for
 
 from jobs import start_scheduler
-from services.csv_service import (
+from services.db_service import (
     create_project,
     get_current_projects,
     get_project_by_id,
@@ -68,7 +68,10 @@ def build_dashboard_metrics(projects: list[dict[str, Any]]) -> dict[str, Any]:
     annual_hours_target = config("ANNUAL_HOURS_TARGET", cast=float, default=35000.0)
 
     total_registered = len(projects)
-    total_active = sum(1 for project in projects if str(project.get("status", "")).lower() == "ativo")
+    total_active = sum(
+        1 for project in projects
+        if str(project.get("status", "")).lower() == "ativo"
+    )
 
     total_saved_hours = sum(
         convert_to_float(project.get("saved_hours_total", 0))
@@ -195,7 +198,7 @@ def project_details(project_id: str) -> str:
         Exibe os detalhes do projeto com base na última versão registrada.
 
     Parâmetros:
-        project_id: identificador único do projeto.
+        project_id: identificador lógico do projeto.
 
     Retorno:
         Retorna o HTML da página de detalhes do projeto.
@@ -208,10 +211,10 @@ def project_details(project_id: str) -> str:
 def edit_project(project_id: str) -> str:
     """
     Resumo:
-        Exibe o formulário de edição e registra uma nova versão do projeto mantendo o mesmo ID.
+        Exibe o formulário de edição e registra uma nova versão do projeto mantendo o mesmo UUID lógico.
 
     Parâmetros:
-        project_id: identificador único do projeto.
+        project_id: identificador lógico do projeto.
 
     Retorno:
         Retorna o HTML do formulário ou redireciona para a página inicial.
@@ -244,7 +247,7 @@ def delete_project(project_id: str) -> Any:
         Realiza a exclusão lógica do projeto registrando nova versão com status inativo.
 
     Parâmetros:
-        project_id: identificador único do projeto.
+        project_id: identificador lógico do projeto.
 
     Retorno:
         Redireciona para a página inicial.
@@ -261,6 +264,10 @@ def delete_project(project_id: str) -> Any:
         "people_count": int(current_project["people_count"]),
         "monthly_frequency": int(current_project["monthly_frequency"]),
         "production_start_date": current_project["production_start_date"],
+        "hours_before_total": float(current_project["hours_before_total"]),
+        "hours_now_total": float(current_project["hours_now_total"]),
+        "saved_hours_total": float(current_project["saved_hours_total"]),
+        "saved_hours_percentage": float(current_project["saved_hours_percentage"]),
     }
 
     update_project(

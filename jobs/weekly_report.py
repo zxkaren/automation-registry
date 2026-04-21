@@ -1,6 +1,6 @@
 import logging
 
-from services.csv_service import get_current_projects
+from services.db_service import get_current_projects
 from services.report_service import create_weekly_report
 
 
