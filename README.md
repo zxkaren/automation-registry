@@ -29,7 +29,8 @@ O sistema funciona como uma "certidão de nascimento" de cada automação, mante
   * Horas restantes para atingir a meta
 * Filtros e ordenação dinâmica
 * Interface web amigável
-* Geração automática de relatórios semanais em Excel
+* Banco de dados relacional (MySQL)
+* Geração automática de relatórios semanais (estrutura preparada)
 
 ---
 
@@ -53,17 +54,20 @@ O projeto foi estruturado seguindo boas práticas de separação de responsabili
 ```
 automation-registry/
 │
-├── jobs/               # Agendamentos (APScheduler)
-├── services/           # Regras de negócio e manipulação de dados
-├── utils/              # Cálculos e funções auxiliares
-├── templates/          # Interface (HTML + Jinja)
-├── static/             # Arquivos estáticos (imagens, etc)
-├── data/               # Base de dados e relatórios (gerado localmente)
+├── database/ # Scripts de criação do banco e carga inicial de dados
+│ ├── schema.sql # Estrutura das tabelas (DDL)
+│ └── sample_data.sql # Dados de exemplo para testes
 │
-├── main.py             # Aplicação principal (Flask)
-├── .env                # Variáveis de ambiente (não versionado)
-├── .env.example        # Exemplo de configuração
-├── requirements.txt    # Dependências
+├── jobs/ # Orquestração e agendamentos (APScheduler)
+├── services/ # Regras de negócio e acesso ao banco de dados (CRUD)
+├── utils/ # Funções auxiliares e cálculos de métricas
+├── templates/ # Interface web (HTML + Jinja2)
+├── static/ # Arquivos estáticos (imagens, CSS)
+│
+├── main.py # Ponto de entrada da aplicação Flask
+├── .env # Variáveis de ambiente (não versionado)
+├── .env.example # Exemplo de configuração
+├── requirements.txt # Dependências do projeto
 └── README.md
 ```
 
@@ -73,8 +77,8 @@ automation-registry/
 
 * Python
 * Flask
+* MySQL
 * APScheduler
-* Pandas (relatórios)
 * Python-Decouple
 * HTML + CSS (Jinja Templates)
 
@@ -84,112 +88,125 @@ automation-registry/
 
 ### 1. Clonar o repositório
 
-```bash
+```
 git clone https://github.com/zxkaren/automation-registry.git
+
 cd automation-registry
 ```
-
----
-
 ### 2. Criar ambiente virtual (opcional, mas recomendado)
-
-```bash
+```
 python -m venv .venv
-source .venv/bin/activate  # Linux/Mac
-.venv\Scripts\activate     # Windows
 ```
 
----
+**Ativar - Linux/Mac:**
+```
+source .venv/bin/activate
+```
+**Ativar - Windows:**
+```
+.venv\Scripts\activate
+```
 
 ### 3. Instalar dependências
-
-```bash
+```
 pip install -r requirements.txt
 ```
-
----
-
 ### 4. Criar arquivo de configuração
 
 Copie o arquivo de exemplo:
 
-```bash
+**Linux/Mac:**
+```
 cp .env.example .env
 ```
-
-No Windows:
-
-```bash
+**Windows:**
+```
 copy .env.example .env
 ```
+### 5. Configurar o banco de dados
 
----
+Crie o banco no MySQL:
 
-### 5. Criar pasta de dados
+```
+CREATE DATABASE automation_registry;
+```
+Execute o script de estrutura:
 
-**Importante**
-
-O projeto depende da pasta `data/` para funcionar corretamente.
-
-Crie manualmente:
-
-```bash
-mkdir data
-mkdir data/reports
+```
+USE automation_registry;
+SOURCE database/schema.sql;
+```
+(Opcional) Inserir dados de exemplo:
+```
+SOURCE database/sample_data.sql;
 ```
 
-Essa pasta será utilizada para:
-
-* armazenar o histórico (`projects_history.csv`)
-* salvar os relatórios gerados automaticamente
-
----
-
 ### 6. Executar a aplicação
-
-```bash
+```
 python main.py
 ```
 
 A aplicação estará disponível em:
-
 ```
 http://127.0.0.1:5000
 ```
+Estrutura de Dados
 
----
+**O sistema utiliza duas tabelas principais:**
 
-## Relatórios
+projects
 
-O sistema gera relatórios automaticamente com base na configuração definida no `.env`:
+**Armazena o identificador do projeto:**
 
-* Frequência semanal
-* Horário configurável
-* Saída em Excel
-* Armazenamento na pasta `data/reports`
+- id
+- project_uuid
+- created_at
+- project_versions
 
-Uma informação legal é que podemos utilizar o Power Automate para enviar esses relatórios por e-mail semanalmente.
+**Armazena o histórico completo das versões:**
 
----
+- project_id
+- project_name
+- client_name
+- technologies
+- status
+- hours_before
+- hours_now
+- people_count
+- monthly_frequency
+- production_start_date
+- hours_before_total
+- hours_now_total
+- saved_hours_total
+- saved_hours_percentage
+- registered_by
+- registered_at
+- action_type
+- Scheduler
 
-## Segurança
+O projeto utiliza APScheduler para execução de rotinas programadas.
+```
+Configuração via .env:
+```
 
-* O arquivo `.env` não é versionado
-* Utilize o `.env.example` como base de configuração
-* Nunca exponha credenciais reais em repositórios públicos
+- Dia da semana
+- Horário de execução
+- Timezone
+- Segurança
+- O arquivo .env não é versionado
+- Utilize o .env.example como base de configuração
+- Nunca exponha credenciais reais em repositórios públicos
 
 ---
 
 ## Evoluções futuras
+- Autenticação de usuários
+- API REST
+- Dockerização do projeto
+- Deploy em nuvem
+- Dashboard analítico (Power BI / API)
+- Camada de autorização por perfil
 
-* Autenticação de usuários
-* API REST
-* Persistência em banco de dados (MySQL/PostgreSQL)
-* Deploy em nuvem
-* Dashboard com gráficos
+### Autora
 
----
-
-## Autora
-
-Desenvolvido por **zxkaren**
+Desenvolvido por zxkaren
