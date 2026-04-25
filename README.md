@@ -1,19 +1,44 @@
 # RPA Registry
 
-Sistema web para registro, acompanhamento e mensuração de automações (RPA), com foco em cálculo de ganho operacional e geração de relatórios. A intenção é proporcionar para o time de RPA developers um sistema web para gestão das automações podendo fazer melhores reportes para seus stakeholders.
+Atenção: As instruções abaixo permitem subir o projeto localmente em poucos passos.
+
+Contextualização: O Automation Registry é um sistema web para registro, acompanhamento e mensuração de automações (RPA), com foco em cálculo de ganho operacional e geração de relatórios. A intenção é proporcionar para o time de RPA developers um sistema web para gestão das automações podendo fazer melhores reportes para seus stakeholders.
 
 ---
 
-## Sobre o projeto
+## Como executar o projeto
 
-O **RPA Registry** é uma aplicação desenvolvida em Python e HTML que permite registrar automações implementadas em uma organização, mensurar o impacto em horas economizadas e acompanhar indicadores estratégicos de eficiência operacional.
+### Pré-requisitos
 
-O sistema funciona como uma "certidão de nascimento" de cada automação, mantendo histórico completo de alterações e possibilitando análises ao longo do tempo.
+- Docker Desktop instalado e em execução
 
----
+### Passos
+
+1. Clone o repositório:
+
+```bash
+git clone https://github.com/zxkaren/automation-registry.git
+cd automation-registry
+```
+2. Crie o arquivo de ambiente:
+```bash
+cp .env.example .env
+```
+3. Suba os containers:
+```bash
+docker compose up --build
+```
+4. Acesse no navegador:
+```bash
+http://localhost:5000
+```
+## Estrutura do projeto
+- main.py → inicialização da aplicação
+- services/ → regras de negócio
+- jobs/ → agendamentos (APScheduler)
+- database/init/ → scripts de criação e carga inicial do banco
 
 ## Funcionalidades
-
 * Cadastro de automações (CRUD completo)
 * Versionamento de registros (histórico por ID)
 * Cálculo automático de:
@@ -31,6 +56,18 @@ O sistema funciona como uma "certidão de nascimento" de cada automação, mante
 * Interface web amigável
 * Banco de dados relacional (MySQL)
 * Geração automática de relatórios semanais (estrutura preparada)
+
+## Observações
+- O banco é criado automaticamente ao subir o Docker
+- Dados de exemplo são carregados automaticamente
+
+---
+
+## Mais detalhes sobre o projeto
+
+O **RPA Registry** é uma aplicação desenvolvida em Python (Flask) + Jinja Templates que permite registrar automações implementadas em uma organização, mensurar o impacto em horas economizadas e acompanhar indicadores estratégicos de eficiência operacional.
+
+O sistema funciona como uma "certidão de nascimento" de cada automação, mantendo histórico completo de alterações e possibilitando análises ao longo do tempo.
 
 ---
 
@@ -53,22 +90,20 @@ O projeto foi estruturado seguindo boas práticas de separação de responsabili
 
 ```
 automation-registry/
-│
-├── database/ # Scripts de criação do banco e carga inicial de dados
-│ ├── schema.sql # Estrutura das tabelas (DDL)
-│ └── sample_data.sql # Dados de exemplo para testes
-│
-├── jobs/ # Orquestração e agendamentos (APScheduler)
-├── services/ # Regras de negócio e acesso ao banco de dados (CRUD)
-├── utils/ # Funções auxiliares e cálculos de métricas
-├── templates/ # Interface web (HTML + Jinja2)
-├── static/ # Arquivos estáticos (imagens, CSS)
-│
-├── main.py # Ponto de entrada da aplicação Flask
-├── .env # Variáveis de ambiente (não versionado)
-├── .env.example # Exemplo de configuração
-├── requirements.txt # Dependências do projeto
-└── README.md
+├── database/
+│   └── init/
+│       ├── 01_schema.sql
+│       └── 02_sample_data.sql
+├── jobs/
+├── services/
+├── static/
+├── templates/
+├── utils/
+├── Dockerfile
+├── docker-compose.yml
+├── main.py
+├── requirements.txt
+└── .env.example
 ```
 
 ---
@@ -78,92 +113,29 @@ automation-registry/
 * Python
 * Flask
 * MySQL
+* Docker
+* Docker Compose
 * APScheduler
-* Python-Decouple
+* python-decouple
 * HTML + CSS (Jinja Templates)
 
 ---
 
-## Como executar o projeto
+## Estrutura de Dados
 
-### 1. Clonar o repositório
+O sistema utiliza duas tabelas principais:
 
-```
-git clone https://github.com/zxkaren/automation-registry.git
+### projects
 
-cd automation-registry
-```
-### 2. Criar ambiente virtual (opcional, mas recomendado)
-```
-python -m venv .venv
-```
-
-**Ativar - Linux/Mac:**
-```
-source .venv/bin/activate
-```
-**Ativar - Windows:**
-```
-.venv\Scripts\activate
-```
-
-### 3. Instalar dependências
-```
-pip install -r requirements.txt
-```
-### 4. Criar arquivo de configuração
-
-Copie o arquivo de exemplo:
-
-**Linux/Mac:**
-```
-cp .env.example .env
-```
-**Windows:**
-```
-copy .env.example .env
-```
-### 5. Configurar o banco de dados
-
-Crie o banco no MySQL:
-
-```
-CREATE DATABASE automation_registry;
-```
-Execute o script de estrutura:
-
-```
-USE automation_registry;
-SOURCE database/schema.sql;
-```
-(Opcional) Inserir dados de exemplo:
-```
-SOURCE database/sample_data.sql;
-```
-
-### 6. Executar a aplicação
-```
-python main.py
-```
-
-A aplicação estará disponível em:
-```
-http://127.0.0.1:5000
-```
-Estrutura de Dados
-
-**O sistema utiliza duas tabelas principais:**
-
-projects
-
-**Armazena o identificador do projeto:**
+Armazena o identificador do projeto:
 
 - id
 - project_uuid
 - created_at
-- project_versions
 
-**Armazena o histórico completo das versões:**
+### project_versions
+
+Armazena o histórico completo das versões:
 
 - project_id
 - project_name
@@ -182,17 +154,18 @@ projects
 - registered_by
 - registered_at
 - action_type
-- Scheduler
+
+## Scheduler
 
 O projeto utiliza APScheduler para execução de rotinas programadas.
-```
-Configuração via .env:
-```
+
+Configuração via `.env`:
 
 - Dia da semana
 - Horário de execução
 - Timezone
-- Segurança
+
+## Segurança
 - O arquivo .env não é versionado
 - Utilize o .env.example como base de configuração
 - Nunca exponha credenciais reais em repositórios públicos
@@ -202,7 +175,6 @@ Configuração via .env:
 ## Evoluções futuras
 - Autenticação de usuários
 - API REST
-- Dockerização do projeto
 - Deploy em nuvem
 - Dashboard analítico (Power BI / API)
 - Camada de autorização por perfil

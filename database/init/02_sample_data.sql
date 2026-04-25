@@ -34,7 +34,7 @@ INSERT INTO project_versions (
 VALUES
 (
     1,
-    'Projeto 1 - Automação Financeira',
+    'Projeto 1 - Automacao Financeira',
     'Financeiro',
     'python, power automate',
     'ativo',
@@ -75,8 +75,8 @@ INSERT INTO project_versions (
 VALUES
 (
     2,
-    'Projeto 2 - Automação Jurídica',
-    'Jurídico',
+    'Projeto 2 - Automacao Juridica',
+    'Juridico',
     'python',
     'ativo',
     8,
@@ -117,7 +117,7 @@ INSERT INTO project_versions (
 VALUES
 (
     1,
-    'Projeto 1 - Automação Financeira',
+    'Projeto 1 - Automacao Financeira',
     'Financeiro',
     'python, power automate',
     'inativo',
