@@ -1,0 +1,12 @@
+{
+  "project_name": "Automação criada via API",
+  "client_name": "Operações",
+  "technologies": "python, flask, mysql",
+  "status": "ativo",
+  "hours_before": 6,
+  "hours_now": 1,
+  "people_count": 2,
+  "monthly_frequency": 12,
+  "production_start_date": "2026-05-03",
+  "registered_by": "zxkaren"
+}
