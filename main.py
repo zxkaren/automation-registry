@@ -4,6 +4,7 @@ from typing import Any
 
 from decouple import config
 from flask import Flask, redirect, render_template, request, url_for
+from api.routes import api_blueprint
 
 from jobs import start_scheduler
 from services.db_service import (
@@ -17,6 +18,8 @@ from utils.calculation import build_project_payload
 
 
 app = Flask(__name__)
+app.json.ensure_ascii = False
+app.register_blueprint(api_blueprint)
 app.secret_key = config("SECRET_KEY", default="automation-registry-secret-key")
 
 
